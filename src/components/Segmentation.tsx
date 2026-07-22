@@ -1,40 +1,75 @@
-import Image from "next/image";
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { SEGMENTS } from "@/data/content";
-import Reveal from "./ui/Reveal";
 import SectionHeading from "./ui/SectionHeading";
 
-export default function Segmentation() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-      <SectionHeading
-        title="Tailored {x}"
-        highlight="Course Segmentation"
-        subtitle="Explore {x} Designed to Address Every Professional Focus"
-        subtitleHighlight="Custom-fit Courses"
-      />
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {SEGMENTS.map((segment, index) => (
-          <Reveal key={segment.title} delay={index * 100}>
-            <article className="group h-full overflow-hidden rounded-2xl border border-ink-500/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/10">
-              <div className="relative h-40 overflow-hidden">
-                <Image
+/**
+ * Four photo cards, as on the original page. Each card's image unmasks with
+ * a scale-settle as it scrolls in (the photo starts oversized and eases to
+ * rest), then zooms gently on hover.
+ */
+export default function Segmentation() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      gsap.utils.toArray<HTMLElement>(".seg-card").forEach((card, index) => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: card, start: "top 88%" },
+          delay: (index % 4) * 0.08,
+        });
+        tl.from(card, {
+          y: 28,
+          autoAlpha: 0,
+          duration: 0.6,
+          ease: "power3.out",
+          clearProps: "opacity,visibility,transform",
+        });
+        tl.from(
+          card.querySelector(".seg-img"),
+          { scale: 1.18, duration: 1.1, ease: "power2.out" },
+          "<",
+        );
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className="border-b border-rule">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <SectionHeading
+          title="Tailored Course Segmentation"
+          lede="Explore custom-fit courses designed to address every professional focus."
+        />
+
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {SEGMENTS.map((segment) => (
+            <article key={segment.title} className="seg-card group">
+              <div className="overflow-hidden rounded-xl border border-rule">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                   src={segment.image}
-                  alt={segment.title}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  alt={`${segment.title} training`}
+                  loading="lazy"
+                  className="seg-img aspect-[4/3] w-full object-cover transition-transform duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                 />
               </div>
-              <div className="p-5 text-center">
-                <h3 className="text-base font-bold text-brand-600">{segment.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink-500">
-                  {segment.description}
-                </p>
-              </div>
+              <h3 className="mt-5 font-display text-lg font-semibold tracking-tight text-ink">
+                {segment.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                {segment.description}
+              </p>
             </article>
-          </Reveal>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

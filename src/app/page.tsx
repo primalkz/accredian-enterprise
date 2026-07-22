@@ -10,7 +10,6 @@ import HowItWorks from "@/components/HowItWorks";
 import Navbar from "@/components/Navbar";
 import Partners from "@/components/Partners";
 import Segmentation from "@/components/Segmentation";
-import Stats from "@/components/Stats";
 import Testimonials from "@/components/Testimonials";
 import WhoShouldJoin from "@/components/WhoShouldJoin";
 
@@ -20,7 +19,6 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Stats />
         <Partners />
         <Edge />
         <Domains />

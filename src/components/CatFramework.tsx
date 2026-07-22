@@ -1,46 +1,107 @@
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { CAT_STEPS } from "@/data/content";
-import Icon from "./ui/Icon";
-import Reveal from "./ui/Reveal";
 import SectionHeading from "./ui/SectionHeading";
 
-/** The C-A-T (Concept, Application, Tools) learning framework. */
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * The C·A·T framework as three columns, each letter held in a ring that
+ * draws itself closed on scroll, a live take on the loop diagram the
+ * original site shows as a static image. Genuinely ordinal, so the
+ * rings close left to right.
+ */
 export default function CatFramework() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: ".cat-grid", start: "top 80%" },
+      });
+      tl.from(".cat-col", {
+        y: 26,
+        autoAlpha: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        stagger: 0.18,
+        clearProps: "opacity,visibility,transform",
+      });
+      tl.to(
+        ".cat-ring",
+        {
+          strokeDashoffset: 0,
+          duration: 1.1,
+          ease: "power2.inOut",
+          stagger: 0.18,
+        },
+        "<0.15",
+      );
+    },
+    { scope: root },
+  );
+
   return (
-    <section id="cat" className="bg-mist py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section ref={root} id="cat" className="border-b border-rule">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
-          title="The {x}"
-          highlight="CAT Framework"
-          subtitle="Our Proven Approach to {x}"
-          subtitleHighlight="Learning Excellence"
+          title="The CAT Framework"
+          lede="Our proven approach to learning excellence."
         />
 
-        <div className="relative mx-auto mt-14 max-w-4xl">
-          {/* dotted connector between the three rings (desktop only) */}
-          <div
-            className="absolute left-[16%] right-[16%] top-16 hidden border-t-2 border-dashed border-brand-300 md:block"
-            aria-hidden
-          />
-          <div className="grid gap-10 md:grid-cols-3">
-            {CAT_STEPS.map((step, index) => (
-              <Reveal key={step.title} delay={index * 130} className="text-center">
-                <div className="relative mx-auto grid h-32 w-32 place-items-center rounded-full border-2 border-brand-200 bg-white shadow-lg shadow-brand-600/10 transition-transform duration-300 hover:scale-105">
-                  <span className="absolute -top-2 -right-2 grid h-8 w-8 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                    {step.title.charAt(0)}
-                  </span>
-                  <Icon
-                    name={step.icon}
-                    className="h-12 w-12 text-brand-600"
-                    strokeWidth={1.5}
+        <div className="cat-grid mt-12 grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+          {CAT_STEPS.map((step) => (
+            <article
+              key={step.letter}
+              className="cat-col group flex flex-col items-center text-center sm:items-start sm:text-left"
+            >
+              <div className="relative h-32 w-32">
+                <svg
+                  viewBox="0 0 128 128"
+                  className="absolute inset-0 h-full w-full -rotate-90"
+                  aria-hidden
+                >
+                  <circle
+                    cx="64"
+                    cy="64"
+                    r="60"
+                    fill="none"
+                    stroke="var(--color-rule)"
+                    strokeWidth="1.5"
                   />
-                </div>
-                <h3 className="mt-6 text-xl font-bold text-ink-900">{step.title}</h3>
-                <p className="mx-auto mt-2 max-w-[220px] text-sm text-ink-500">
-                  {step.description}
+                  <circle
+                    className="cat-ring"
+                    cx="64"
+                    cy="64"
+                    r="60"
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    pathLength={1}
+                    strokeDasharray="1"
+                    strokeDashoffset="1"
+                  />
+                </svg>
+                <p
+                  className="absolute inset-0 grid place-items-center font-display text-[3.4rem] font-semibold leading-none tracking-tight text-ink transition-colors duration-300 group-hover:text-accent"
+                  aria-hidden
+                >
+                  {step.letter}
                 </p>
-              </Reveal>
-            ))}
-          </div>
+              </div>
+              <h3 className="mt-6 font-display text-xl font-semibold tracking-tight text-ink">
+                {step.title}
+              </h3>
+              <p className="mt-2 max-w-[30ch] text-sm leading-relaxed text-muted">
+                {step.description}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

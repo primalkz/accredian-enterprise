@@ -8,118 +8,118 @@ export const NAV_LINKS = [
   { label: "Stats", href: "#stats" },
   { label: "Clients", href: "#clients" },
   { label: "Accredian Edge", href: "#edge" },
+  { label: "Domains", href: "#domains" },
   { label: "CAT", href: "#cat" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "FAQs", href: "#faqs" },
   { label: "Testimonials", href: "#testimonials" },
 ];
 
+/** Links shown in the top bar, matching the original site's header;
+ * the ⌘K palette additionally carries Domains. */
+export const VISIBLE_NAV = [
+  "#home",
+  "#clients",
+  "#edge",
+  "#cat",
+  "#how-it-works",
+  "#faqs",
+  "#testimonials",
+];
+
 export const HERO = {
-  titleLines: [
-    [
-      { text: "Next-Gen ", highlight: false },
-      { text: "Expertise", highlight: true },
-    ],
-    [
-      { text: "For Your ", highlight: false },
-      { text: "Enterprise", highlight: true },
-    ],
-  ],
-  subtitle: "Cultivate high-performance teams through expert learning.",
+  eyebrow: "Accredian Enterprise",
+  title: "Next-Gen Expertise For Your Enterprise",
+  titleAccent: "Expertise",
+  subtitle:
+    "Corporate training from the team behind India's top institute-partnered programs. Built around your organisation, measured by outcomes.",
   checks: ["Tailored Solutions", "Industry Insights", "Expert Guidance"],
-  image:
-    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80",
 };
 
+/** Real client marks, self-hosted from public/brand (originals from Accredian). */
+// heightClass compensates for each file's canvas padding so the marks read
+// optically equal: tight-cropped wide logos (CRIF, ADP) sit small, padded
+// square canvases (Reliance, HCL, IBM) need a taller box to match.
 export const PARTNERS = [
-  "Reliance",
-  "HCL",
-  "IBM",
-  "CRIF",
-  "ADP",
-  "Bayer",
-  "Genpact",
-  "Wipro",
+  { name: "Reliance", src: "/brand/rel.png", heightClass: "h-16" },
+  { name: "HCL", src: "/brand/hcl.png", heightClass: "h-14" },
+  { name: "IBM", src: "/brand/ibm.png", heightClass: "h-12" },
+  { name: "CRIF", src: "/brand/crif.png", heightClass: "h-8" },
+  { name: "ADP", src: "/brand/adp.svg", heightClass: "h-8" },
+  { name: "Bayer", src: "/brand/bayer.svg", heightClass: "h-11" },
 ];
 
 export const EDGE_ITEMS = [
   {
     title: "Tailored Solutions",
     description: "Programs customized to your organization's goals and challenges.",
-    icon: "Puzzle",
   },
   {
     title: "Expert Guidance",
     description: "Learn from industry leaders with real-world success.",
-    icon: "UserCheck",
   },
   {
     title: "Innovative Framework",
     description: "Proprietary methods for impactful, application-driven results.",
-    icon: "Lightbulb",
   },
   {
     title: "Advanced Technology",
     description: "State-of-the-art LMS for seamless learning experiences.",
-    icon: "MonitorSmartphone",
   },
   {
     title: "Diverse Offerings",
     description: "Courses across industries, skill levels, and emerging fields.",
-    icon: "LayoutGrid",
   },
   {
     title: "Proven Impact",
     description: "Trusted by leading organizations for measurable ROI.",
-    icon: "TrendingUp",
   },
   {
     title: "Flexible Delivery",
     description: "Online and offline options tailored to your needs.",
-    icon: "CalendarClock",
   },
 ];
 
 export const DOMAINS = [
   {
+    code: "PRD",
     title: "Product & Innovation Hub",
     description: "Driving creativity, product excellence, and innovation strategies.",
-    icon: "Rocket",
   },
   {
+    code: "GAI",
     title: "Gen-AI Mastery",
     description:
       "Comprehensive training on harnessing Generative AI for business transformation.",
-    icon: "Sparkles",
   },
   {
+    code: "LDR",
     title: "Leadership Elevation",
     description: "Programs designed to build strong, visionary, and impactful leaders.",
-    icon: "Users",
   },
   {
+    code: "TDA",
     title: "Tech & Data Insights",
     description:
       "Training in cutting-edge technologies, data analytics, and digital tools.",
-    icon: "BarChart3",
   },
   {
+    code: "OPS",
     title: "Operations Excellence",
     description:
       "Enhancing efficiency, process optimization, and operational leadership.",
-    icon: "Settings",
   },
   {
+    code: "DGE",
     title: "Digital Enterprise",
     description:
       "Empowering professionals in a fast-paced digital business environment.",
-    icon: "Globe",
   },
   {
+    code: "FIN",
     title: "Fintech Innovation Lab",
     description:
       "Specializing in emerging trends and technologies in the financial sector.",
-    icon: "Landmark",
   },
 ];
 
@@ -127,26 +127,22 @@ export const SEGMENTS = [
   {
     title: "Program Specific",
     description: "Certificate, Executive, Post Graduate Certificate",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=640&q=80",
+    image: "/img/project-management-v2.webp",
   },
   {
     title: "Industry Specific",
     description: "IT, Healthcare, Retail, Finance, Education, Manufacturing",
-    image:
-      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=640&q=80",
+    image: "/img/digital-transformation-v2.webp",
   },
   {
     title: "Topic Specific",
     description: "Machine Learning, Design, Analytics, Cybersecurity, Cloud",
-    image:
-      "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=640&q=80",
+    image: "/img/data-science-v2.webp",
   },
   {
     title: "Level Specific",
     description: "Senior Leadership, Mid-Career Professionals, Freshers",
-    image:
-      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=640&q=80",
+    image: "/img/senior-management-v2.webp",
   },
 ];
 
@@ -154,59 +150,55 @@ export const AUDIENCES = [
   {
     title: "Tech Professionals",
     description: "Enhance expertise, embrace tech, drive innovation.",
-    icon: "MonitorCheck",
   },
   {
     title: "Non-Tech Professionals",
     description: "Adapt digitally, collaborate in tech environments.",
-    icon: "Briefcase",
   },
   {
     title: "Emerging Professionals",
     description: "Develop powerful skills for rapid career growth.",
-    icon: "GraduationCap",
   },
   {
     title: "Senior Professionals",
     description: "Strengthen leadership, enhance strategic decisions.",
-    icon: "Award",
   },
 ];
 
 export const CAT_STEPS = [
   {
+    letter: "C",
     title: "Concept",
     description: "Foundational knowledge for deep subject understanding.",
-    icon: "BookOpen",
   },
   {
+    letter: "A",
     title: "Application",
     description: "Practical implementation through real-world scenarios.",
-    icon: "Wrench",
   },
   {
+    letter: "T",
     title: "Tools",
     description: "Resources and techniques for effective skill mastery.",
-    icon: "Boxes",
   },
 ];
 
 export const DELIVERY_STEPS = [
   {
+    index: "1.0",
     title: "Skill Gap Analysis",
     description: "Assess team skill gaps and developmental needs.",
-    icon: "SearchCheck",
   },
   {
+    index: "2.0",
     title: "Customized Training Plan",
     description: "Create a tailored roadmap addressing organizational goals.",
-    icon: "ClipboardList",
   },
   {
+    index: "3.0",
     title: "Flexible Program Delivery",
     description:
       "Deliver adaptable programs aligned with industry and organizational needs.",
-    icon: "Presentation",
   },
 ];
 
@@ -232,7 +224,7 @@ export const FAQ_TABS = [
       {
         question: "What formats are the programs delivered in?",
         answer:
-          "Programs are delivered in flexible online, offline, and hybrid formats, so cohorts can learn live with mentors or at their own pace through our learning platform.",
+          "Programs run online, offline, and hybrid. Cohorts can learn live with mentors or at their own pace through our learning platform.",
       },
       {
         question: "Who are the instructors for these programs?",
@@ -252,7 +244,7 @@ export const FAQ_TABS = [
       {
         question: "How do we get started with Accredian Enterprise?",
         answer:
-          "Simply share your requirements through the Enquire Now form and our advisors will run a skill-gap analysis, then design a training roadmap for your team.",
+          "Share your requirements through the enquiry form. Our advisors run a skill-gap analysis, then design a training roadmap for your team.",
       },
     ],
   },
@@ -289,13 +281,15 @@ export const COURSE_DOMAINS = [
 export const DELIVERY_MODES = ["Online", "Offline", "Hybrid"];
 
 export const FOOTER = {
+  statement: "Credentials that matter.",
   email: "enterprise@accredian.com",
   address:
-    "Office Address: 4th Floor, 250, Phase IV, Udyog Vihar, Sector 18, Gurugram, Haryana",
+    "4th Floor, 250, Phase IV, Udyog Vihar, Sector 18, Gurugram, Haryana",
   companyLinks: [
-    { label: "About", href: "#home" },
-    { label: "Blog", href: "#home" },
+    { label: "About", href: "https://accredian.com/" },
+    { label: "Blog", href: "https://blog.accredian.com/" },
     { label: "Why Accredian", href: "#edge" },
+    { label: "Contact Us", href: "mailto:enterprise@accredian.com" },
   ],
   copyright:
     "© 2026 Accredian A Brand of FullStack Education Pvt Ltd. All Rights Reserved",

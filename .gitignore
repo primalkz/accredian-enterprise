@@ -42,3 +42,10 @@ next-env.d.ts
 
 # local lead store
 .data/
+
+# design tooling artifacts
+.hallmark/
+
+# ai tool config, local only
+CLAUDE.md
+AGENTS.md

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Loader2, X } from "lucide-react";
 import { COURSE_DOMAINS, DELIVERY_MODES } from "@/data/content";
 
 type EnquireModalProps = {
@@ -36,15 +35,14 @@ function validate(values: FormValues): Partial<FormValues> {
   if (!values.name.trim()) errors.name = "Name is required";
   if (!values.email.trim()) errors.email = "Email is required";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
-    errors.email = "Please enter a valid email";
+    errors.email = "Enter a valid email";
   if (!values.phone.trim()) errors.phone = "Contact number is required";
   else if (!/^\+?[\d\s()-]{7,15}$/.test(values.phone))
-    errors.phone = "Please enter a valid contact number";
+    errors.phone = "Enter a valid contact number";
   if (!values.company.trim()) errors.company = "Company name is required";
-  if (!values.candidates.trim())
-    errors.candidates = "Number of candidates is required";
+  if (!values.candidates.trim()) errors.candidates = "Number of candidates is required";
   else if (!(Number(values.candidates) > 0))
-    errors.candidates = "Number of candidates must be greater than 0";
+    errors.candidates = "Must be greater than 0";
   if (!values.location.trim()) errors.location = "Location is required";
   if (!values.courseDomain) errors.courseDomain = "Course domain is required";
   if (!values.deliveryMode) errors.deliveryMode = "Mode of delivery is required";
@@ -57,9 +55,9 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
     "idle"
   );
+  const [recommendation, setRecommendation] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Close on Escape and lock body scroll while open
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -94,6 +92,10 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
         body: JSON.stringify({ ...values, candidates: Number(values.candidates) }),
       });
       if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      const data: { recommendation?: string | null } = await response
+        .json()
+        .catch(() => ({}));
+      setRecommendation(data.recommendation ?? null);
       setStatus("success");
       setValues(EMPTY_FORM);
     } catch {
@@ -104,12 +106,13 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
   const handleClose = () => {
     setStatus("idle");
     setErrors({});
+    setRecommendation(null);
     onClose();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       onMouseDown={(event) => {
         if (!dialogRef.current?.contains(event.target as Node)) handleClose();
       }}
@@ -119,54 +122,71 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
     >
       <div
         ref={dialogRef}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[10px] border border-rule bg-paper shadow-[0_16px_48px_oklch(24%_0.02_258/0.18)]"
       >
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between border-b border-rule px-6 py-5">
           <div>
-            <h2 id="enquire-title" className="text-xl font-bold text-ink-900">
-              Enquire <span className="text-brand-600">Now</span>
+            <p className="tag text-accent">Enquiry</p>
+            <h2
+              id="enquire-title"
+              className="mt-1 font-display text-xl font-semibold tracking-tight text-ink"
+            >
+              Speak with our advisor
             </h2>
-            <p className="mt-1 text-sm text-ink-500">
-              Tell us about your team and our advisors will reach out.
-            </p>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-full p-2 text-ink-500 transition hover:bg-mist hover:text-ink-900"
+            className="grid h-9 w-9 place-items-center rounded-md border border-rule text-lg text-muted transition-colors duration-200 hover:border-accent hover:text-ink"
             aria-label="Close this dialog"
           >
-            <X className="h-5 w-5" />
+            ×
           </button>
         </div>
 
         {status === "success" ? (
-          <div className="mt-8 flex flex-col items-center gap-3 py-8 text-center">
-            <CheckCircle2 className="h-14 w-14 text-green-500" strokeWidth={1.5} />
-            <h3 className="text-lg font-bold text-ink-900">Enquiry received!</h3>
-            <p className="max-w-xs text-sm text-ink-500">
-              Thank you for your interest. Our team will get back to you within one
-              business day.
+          <div className="flex flex-col items-start gap-3 px-6 py-10">
+            <p className="tag rounded border border-rule px-2 py-1 text-ok">
+              201 · received
             </p>
+            <h3 className="font-display text-lg font-semibold text-ink">
+              Enquiry received.
+            </h3>
+            <p className="max-w-sm text-sm leading-relaxed text-muted">
+              Thank you for your interest. Our team will get back to you within
+              one business day.
+            </p>
+            {recommendation && (
+              <div className="mt-2 w-full rounded-lg border border-rule bg-paper-2/60 p-4">
+                <p className="tag text-accent">Advisor note · AI-assisted</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                  {recommendation}
+                </p>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleClose}
-              className="mt-2 rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+              className="mt-3 h-10 rounded-md bg-accent px-6 text-sm font-medium text-accent-ink transition-colors duration-200 hover:bg-accent-deep"
             >
               Done
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="grid gap-x-4 gap-y-4 px-6 py-6 sm:grid-cols-2"
+          >
             <Field
-              label="Full Name"
+              label="Full name"
               error={errors.name}
               value={values.name}
               onChange={setField("name")}
-              placeholder="Enter your name"
+              placeholder="Your name"
             />
             <Field
-              label="Work Email"
+              label="Work email"
               type="email"
               error={errors.email}
               value={values.email}
@@ -174,7 +194,7 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
               placeholder="you@company.com"
             />
             <Field
-              label="Contact Number"
+              label="Contact number"
               type="tel"
               error={errors.phone}
               value={values.phone}
@@ -182,19 +202,19 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
               placeholder="+91 98765 43210"
             />
             <Field
-              label="Company Name"
+              label="Company"
               error={errors.company}
               value={values.company}
               onChange={setField("company")}
-              placeholder="Enter company name"
+              placeholder="Company name"
             />
             <Field
-              label="No. of Candidates"
+              label="No. of candidates"
               type="number"
               error={errors.candidates}
               value={values.candidates}
               onChange={setField("candidates")}
-              placeholder="Enter no. of candidates"
+              placeholder="e.g. 25"
             />
             <Field
               label="Location"
@@ -204,14 +224,14 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
               placeholder="Eg: Gurgaon, Delhi, India"
             />
             <SelectField
-              label="Course Domain"
+              label="Course domain"
               error={errors.courseDomain}
               value={values.courseDomain}
               onChange={setField("courseDomain")}
               options={COURSE_DOMAINS}
             />
             <SelectField
-              label="Mode of Delivery"
+              label="Mode of delivery"
               error={errors.deliveryMode}
               value={values.deliveryMode}
               onChange={setField("deliveryMode")}
@@ -219,20 +239,17 @@ export default function EnquireModal({ isOpen, onClose }: EnquireModalProps) {
             />
 
             {status === "error" && (
-              <p className="sm:col-span-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-                Something went wrong while submitting. Please try again.
+              <p className="sm:col-span-2 border-l-2 border-red-500 bg-paper-2 px-4 py-3 text-sm text-ink-2">
+                We couldn&rsquo;t submit your enquiry. Please try again.
               </p>
             )}
 
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="sm:col-span-2 mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="sm:col-span-2 mt-1 h-11 rounded-md bg-accent text-sm font-medium text-accent-ink transition-colors duration-200 hover:bg-accent-deep active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {status === "submitting" && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              {status === "submitting" ? "Submitting..." : "Submit Enquiry"}
+              {status === "submitting" ? "Submitting…" : "Submit enquiry"}
             </button>
           </form>
         )}
@@ -251,16 +268,14 @@ type FieldProps = {
 };
 
 const inputClasses = (hasError: boolean) =>
-  `w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none transition placeholder:text-ink-500/60 focus:ring-2 ${
-    hasError
-      ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-      : "border-ink-500/25 focus:border-brand-500 focus:ring-brand-100"
+  `h-10 w-full rounded-md border bg-paper px-3 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-muted/70 focus:border-accent ${
+    hasError ? "border-red-400" : "border-rule"
   }`;
 
 function Field({ label, value, onChange, error, placeholder, type = "text" }: FieldProps) {
   return (
     <label className="block text-left">
-      <span className="mb-1.5 block text-xs font-semibold text-ink-700">{label}</span>
+      <span className="tag mb-1.5 block text-muted">{label}</span>
       <input
         type={type}
         value={value}
@@ -281,17 +296,17 @@ type SelectFieldProps = Omit<FieldProps, "placeholder" | "type"> & {
 function SelectField({ label, value, onChange, error, options }: SelectFieldProps) {
   return (
     <label className="block text-left">
-      <span className="mb-1.5 block text-xs font-semibold text-ink-700">{label}</span>
+      <span className="tag mb-1.5 block text-muted">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`${inputClasses(Boolean(error))} ${value ? "" : "text-ink-500/60"}`}
+        className={`${inputClasses(Boolean(error))} ${value ? "" : "text-muted/70"}`}
       >
         <option value="" disabled>
-          Select {label.toLowerCase()}
+          Select…
         </option>
         {options.map((option) => (
-          <option key={option} value={option} className="text-ink-900">
+          <option key={option} value={option} className="text-ink">
             {option}
           </option>
         ))}

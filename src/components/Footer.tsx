@@ -3,93 +3,64 @@
 import { FOOTER } from "@/data/content";
 import { useEnquiry } from "./EnquiryProvider";
 import Logo from "./Logo";
-import {
-  FacebookIcon,
-  InstagramIcon,
-  LinkedinIcon,
-  TwitterIcon,
-  YoutubeIcon,
-} from "./ui/SocialIcons";
 
-const SOCIALS = [
-  { label: "Facebook", icon: FacebookIcon },
-  { label: "LinkedIn", icon: LinkedinIcon },
-  { label: "Twitter", icon: TwitterIcon },
-  { label: "Instagram", icon: InstagramIcon },
-  { label: "YouTube", icon: YoutubeIcon },
-];
-
+/**
+ * Ft5 statement footer: the brand's actual tagline as a large closing
+ * line, then one muted meta row. No link farm, no social icon row.
+ */
 export default function Footer() {
   const { openEnquiry } = useEnquiry();
 
   return (
-    <footer className="border-t border-ink-500/10 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+    <footer>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <p className="font-display text-[clamp(2.2rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.02em] text-ink">
+          {FOOTER.statement.split(" ").slice(0, -1).join(" ")}{" "}
+          <span className="text-accent">
+            {FOOTER.statement.split(" ").slice(-1)}
+          </span>
+        </p>
+
+        <div className="mt-12 flex flex-col gap-8 border-t border-rule pt-8 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <Logo />
-            <div className="mt-5 flex gap-3">
-              {SOCIALS.map(({ label, icon: SocialIcon }) => (
-                <a
-                  key={label}
-                  href="#home"
-                  aria-label={label}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-ink-500/15 text-ink-500 transition hover:border-brand-600 hover:bg-brand-50 hover:text-brand-600"
-                >
-                  <SocialIcon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+              {FOOTER.address}
+            </p>
+            <a
+              href={`mailto:${FOOTER.email}`}
+              className="mt-2 inline-block text-sm font-medium text-ink underline decoration-rule underline-offset-4 transition-colors duration-200 hover:decoration-accent"
+            >
+              {FOOTER.email}
+            </a>
           </div>
 
-          <div className="flex flex-col items-start gap-2 md:items-end">
+          <div className="flex flex-col items-start gap-4 lg:items-end">
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {FOOTER.companyLinks.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="text-sm text-muted transition-colors duration-200 hover:text-ink"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             <button
               type="button"
               onClick={openEnquiry}
-              className="rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700"
+              className="h-10 rounded-md border border-rule px-5 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent active:translate-y-px"
             >
-              Enquire Now
+              Speak with our advisor
             </button>
-            <span className="text-xs text-ink-500">Speak with our Advisor</span>
           </div>
         </div>
 
-        <div className="mt-10 grid gap-8 border-t border-ink-500/10 pt-10 sm:grid-cols-2">
-          <div>
-            <h3 className="text-sm font-bold text-ink-900">Accredian</h3>
-            <ul className="mt-4 space-y-2.5">
-              {FOOTER.companyLinks.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-ink-500 transition hover:text-brand-600"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-ink-900">Contact Us</h3>
-            <p className="mt-4 text-sm text-ink-500">
-              Email us:{" "}
-              <a
-                href={`mailto:${FOOTER.email}`}
-                className="font-medium text-brand-600 hover:underline"
-              >
-                {FOOTER.email}
-              </a>
-            </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-500">
-              {FOOTER.address}
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-10 border-t border-ink-500/10 pt-6 text-center text-xs text-ink-500">
-          {FOOTER.copyright}
-        </p>
+        <p className="tag mt-10 text-muted">{FOOTER.copyright}</p>
       </div>
     </footer>
   );

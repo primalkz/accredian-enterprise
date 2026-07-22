@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
+import { recommendProgram } from "@/lib/groq";
 
 type Lead = {
   name: string;
@@ -17,7 +18,7 @@ type Lead = {
 /**
  * Leads are kept in module memory and mirrored to .data/leads.json when the
  * filesystem is writable (local dev). On Vercel the filesystem is read-only,
- * so the file write silently no-ops — swapping in a database here is the
+ * so the file write silently no-ops. Swapping in a database here is the
  * documented next step in the README.
  */
 const leads: Lead[] = [];
@@ -79,10 +80,22 @@ export async function POST(request: Request) {
     await fs.mkdir(path.dirname(LEADS_FILE), { recursive: true });
     await fs.writeFile(LEADS_FILE, JSON.stringify(leads, null, 2));
   } catch {
-    // Read-only filesystem (e.g. Vercel) — lead is still held in memory.
+    // read-only filesystem (vercel), lead is still held in memory
   }
 
-  return NextResponse.json({ ok: true, received: lead.submittedAt }, { status: 201 });
+  // best-effort recommendation, resolves null on any error or missing key
+  const recommendation = await recommendProgram({
+    name: lead.name,
+    company: lead.company,
+    candidates: lead.candidates,
+    courseDomain: lead.courseDomain,
+    deliveryMode: lead.deliveryMode,
+  });
+
+  return NextResponse.json(
+    { ok: true, received: lead.submittedAt, recommendation },
+    { status: 201 },
+  );
 }
 
 /** Small status endpoint: how many leads this server instance has collected. */

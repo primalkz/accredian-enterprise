@@ -1,40 +1,64 @@
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { DOMAINS } from "@/data/content";
-import Icon from "./ui/Icon";
-import Reveal from "./ui/Reveal";
 import SectionHeading from "./ui/SectionHeading";
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * Tabular spec sheet: each domain is a hairline-ruled row,
+ * code · name · description. No cards. Rows arrive scroll by
+ * scroll, each on its own trigger.
+ */
 export default function Domains() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      gsap.utils.toArray<HTMLElement>(".domain-row").forEach((row) => {
+        gsap.from(row, {
+          y: 20,
+          autoAlpha: 0,
+          duration: 0.55,
+          ease: "power3.out",
+          clearProps: "all",
+          scrollTrigger: { trigger: row, start: "top 90%" },
+        });
+      });
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="bg-mist py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section ref={root} id="domains" className="border-b border-rule bg-paper-2/50">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
-          title="Our {x}"
-          highlight="Domain Expertise"
-          subtitle="{x} Designed to Fuel Innovation"
-          subtitleHighlight="Specialized Programs"
+          title="Our Domain Expertise"
+          lede="Specialized programs designed to fuel innovation."
         />
 
-        <div className="mt-12 flex flex-wrap justify-center gap-5">
-          {DOMAINS.map((domain, index) => (
-            <Reveal
-              key={domain.title}
-              delay={index * 70}
-              className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]"
+        <dl className="mt-10 border-t border-rule">
+          {DOMAINS.map((domain) => (
+            <div
+              key={domain.code}
+              className="domain-row group grid grid-cols-[3.5rem_1fr] items-baseline gap-x-4 gap-y-1 border-b border-rule py-5 transition-colors duration-200 hover:bg-paper sm:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)] sm:gap-x-8"
             >
-              <article className="group h-full rounded-2xl border border-ink-500/10 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-600/10">
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                  <Icon name={domain.icon} className="h-6 w-6" strokeWidth={1.8} />
-                </div>
-                <h3 className="mt-4 text-base font-bold text-ink-900">
-                  {domain.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-500">
-                  {domain.description}
-                </p>
-              </article>
-            </Reveal>
+              <span className="tag text-muted transition-colors duration-200 group-hover:text-accent">
+                {domain.code}
+              </span>
+              <dt className="font-display text-lg font-medium tracking-tight text-ink">
+                {domain.title}
+              </dt>
+              <dd className="col-start-2 text-sm leading-relaxed text-muted sm:col-start-3">
+                {domain.description}
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );

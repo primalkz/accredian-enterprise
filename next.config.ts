@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
+  // Pin the workspace root so Turbopack doesn't warn about a stray parent
+  // lockfile ($HOME/package-lock.json) and resolves modules from this project.
+  turbopack: {
+    root: __dirname,
   },
 };
 

@@ -1,100 +1,111 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
-import { TESTIMONIALS } from "@/data/content";
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { PARTNERS, TESTIMONIALS } from "@/data/content";
 import Reveal from "./ui/Reveal";
-import SectionHeading from "./ui/SectionHeading";
 
-const AUTO_ADVANCE_MS = 6000;
+gsap.registerPlugin(useGSAP);
 
+/**
+ * T3 single huge quote: one testimonial at a time, set large, with a
+ * mono index and typographic prev/next. No cards, no dot carousel.
+ * Paging rises the fresh quote in; the scroll entrance stays with Reveal.
+ */
 export default function Testimonials() {
   const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const count = TESTIMONIALS.length;
+  const testimonial = TESTIMONIALS[current];
+  const root = useRef<HTMLElement>(null);
+  const isFirstQuote = useRef(true);
 
-  const goTo = useCallback(
-    (index: number) => setCurrent((index + TESTIMONIALS.length) % TESTIMONIALS.length),
-    []
+  const goTo = (index: number) => setCurrent((index + count) % count);
+
+  useGSAP(
+    () => {
+      if (isFirstQuote.current) {
+        isFirstQuote.current = false;
+        return;
+      }
+      gsap.fromTo(
+        ".quote-swap",
+        { y: 16, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.5,
+          ease: "power3.out",
+          stagger: 0.08,
+          clearProps: "all",
+        },
+      );
+    },
+    { scope: root, dependencies: [current] },
   );
 
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => goTo(current + 1), AUTO_ADVANCE_MS);
-    return () => clearInterval(timer);
-  }, [current, isPaused, goTo]);
-
   return (
-    <section id="testimonials" className="bg-mist py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          title="Testimonials from {x}"
-          highlight="Our Partners"
-          subtitle="What {x} Are Saying"
-          subtitleHighlight="Our Clients"
-        />
+    <section ref={root} id="testimonials" className="border-b border-rule bg-paper-2/50">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <Reveal>
+          <p className="tag text-muted">What our clients are saying</p>
+        </Reveal>
 
-        <Reveal className="mx-auto mt-12 max-w-3xl">
-          <div
-            className="relative"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            <div className="overflow-hidden rounded-2xl">
-              <div
-                className="flex transition-transform duration-500 ease-out"
-                style={{ transform: `translateX(-${current * 100}%)` }}
-              >
-                {TESTIMONIALS.map((testimonial) => (
-                  <figure
-                    key={testimonial.company}
-                    className="w-full shrink-0 rounded-2xl border border-ink-500/10 bg-white p-8 shadow-sm sm:p-10"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-brand-50 px-4 py-1.5 text-sm font-bold tracking-wide text-brand-700">
-                        {testimonial.company}
-                      </span>
-                      <Quote className="h-8 w-8 text-brand-200" aria-hidden />
-                    </div>
-                    <blockquote className="mt-6 text-base leading-relaxed text-ink-700">
-                      &ldquo;{testimonial.quote}&rdquo;
-                    </blockquote>
-                  </figure>
-                ))}
-              </div>
-            </div>
+        <Reveal delay={80}>
+          <figure className="mt-10">
+            <blockquote
+              key={testimonial.company}
+              className="quote-swap max-w-4xl font-display text-2xl font-medium leading-snug tracking-[-0.01em] text-ink [text-wrap:pretty] sm:text-3xl"
+            >
+              &ldquo;{testimonial.quote}&rdquo;
+            </blockquote>
+            <figcaption className="quote-swap mt-8 flex items-center gap-4">
+              {(() => {
+                const partner = PARTNERS.find((p) => p.name === testimonial.company);
+                return partner ? (
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-rule bg-paper p-2.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={partner.src}
+                      alt={`${partner.name} logo`}
+                      className="max-h-full w-auto max-w-full object-contain"
+                    />
+                  </span>
+                ) : null;
+              })()}
+              <span>
+                <span className="block font-display text-lg font-semibold tracking-tight text-ink">
+                  {testimonial.company}
+                </span>
+                <span className="block text-sm text-muted">Enterprise partner</span>
+              </span>
+            </figcaption>
+          </figure>
+        </Reveal>
 
+        <div className="mt-10 flex items-center gap-6 border-t border-rule pt-6">
+          <p className="tag tabular-nums text-muted">
+            {String(current + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          </p>
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => goTo(current - 1)}
               aria-label="Previous testimonial"
-              className="absolute -left-4 top-1/2 hidden -translate-y-1/2 rounded-full border border-ink-500/10 bg-white p-2.5 text-ink-700 shadow-md transition hover:text-brand-600 sm:block lg:-left-16"
+              className="grid h-10 w-10 place-items-center rounded-md border border-rule text-ink-2 transition-colors duration-200 hover:border-accent hover:text-accent active:translate-y-px"
             >
-              <ChevronLeft className="h-5 w-5" />
+              ←
             </button>
             <button
               type="button"
               onClick={() => goTo(current + 1)}
               aria-label="Next testimonial"
-              className="absolute -right-4 top-1/2 hidden -translate-y-1/2 rounded-full border border-ink-500/10 bg-white p-2.5 text-ink-700 shadow-md transition hover:text-brand-600 sm:block lg:-right-16"
+              className="grid h-10 w-10 place-items-center rounded-md border border-rule text-ink-2 transition-colors duration-200 hover:border-accent hover:text-accent active:translate-y-px"
             >
-              <ChevronRight className="h-5 w-5" />
+              →
             </button>
           </div>
-
-          <div className="mt-6 flex justify-center gap-2">
-            {TESTIMONIALS.map((testimonial, index) => (
-              <button
-                key={testimonial.company}
-                type="button"
-                onClick={() => goTo(index)}
-                aria-label={`Go to testimonial ${index + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  current === index ? "w-6 bg-brand-600" : "w-2 bg-brand-200"
-                }`}
-              />
-            ))}
-          </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
